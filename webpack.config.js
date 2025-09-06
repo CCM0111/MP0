@@ -1,6 +1,7 @@
 const path = require('path');
 const CopyWebpackPlugin = require('copy-webpack-plugin');
 const { CleanWebpackPlugin } = require('clean-webpack-plugin');
+const HtmlWebpackPlugin = require('html-webpack-plugin');
 
 module.exports = (env, argv) => {
   const isProd = argv && argv.mode === 'production';
@@ -21,15 +22,18 @@ module.exports = (env, argv) => {
         { test: /\.css$/, use: ['style-loader', 'css-loader'] },
         {
           test: /\.(png|svg|jpe?g|gif|woff2?|eot|ttf|otf)$/i,
-          type: 'asset/resource',                       // replaces file-loader
+          type: 'asset/resource',                      
         },
       ],
     },
     plugins: [
       new CleanWebpackPlugin(),
+      new HtmlWebpackPlugin({
+        template: path.resolve(__dirname, 'src/index.html'),
+        filename: 'index.html',
+      }),
       new CopyWebpackPlugin({
         patterns: [
-          { from: path.resolve(__dirname, 'src/index.html'), to: path.resolve(__dirname, 'build/index.html') },
           { from: path.resolve(__dirname, 'src/assets'), to: path.resolve(__dirname, 'build/assets'), noErrorOnMissing: true },
         ],
       }),
@@ -37,7 +41,7 @@ module.exports = (env, argv) => {
     output: {
       path: path.resolve(__dirname, 'build'),
       filename: 'bundle.js',
-      // publicPath: isProd ? '/mp0/' : '/',
+
       assetModuleFilename: 'assets/[name][contenthash][ext][query]',
     },
   };
